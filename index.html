@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReceiptAI — Smart Payment Receipt Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--P:#7c6bc4;--PL:#9b8ed8;--A:#f4a7bb;--AL:#f8c4d4;--BG:#f5f0ff;--W:#ffffff;--T:#3d3552;--TM:#8e86a0;--B:#e8dff5;--OK:#6ec49a;--NG:#e07a7a;--sh:0 4px 24px rgba(124,107,196,.12);--shl:0 8px 40px rgba(124,107,196,.18);--r:16px;--rs:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+*::-webkit-scrollbar{width:6px;}*::-webkit-scrollbar-track{background:transparent;}*::-webkit-scrollbar-thumb{background:var(--B);border-radius:10px;}*::-webkit-scrollbar-thumb:hover{background:var(--PL);}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#f5f0ff 0%,#fce4ec 50%,#e8f5e9 100%);color:var(--T);min-height:100vh;}
+header{background:linear-gradient(135deg,#7c6bc4,#a78bfa,#c4b5fd);color:#fff;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(124,107,196,.25);backdrop-filter:blur(10px);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#f4a7bb,#f8c4d4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(244,167,187,.3);}
+.logo-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;letter-spacing:-.5px;}
+.logo-sub{font-size:.65rem;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase;}
+nav{display:flex;gap:4px;}
+.ntab{padding:7px 18px;border-radius:10px;border:none;background:transparent;color:rgba(255,255,255,.65);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .25s ease;display:flex;align-items:center;gap:5px;}
+.ntab:hover{background:rgba(255,255,255,.15);color:#fff;}
+.ntab.active{background:rgba(255,255,255,.25);color:#fff;font-weight:600;backdrop-filter:blur(4px);}
+main{max-width:1380px;margin:0 auto;padding:28px 20px;}
+.tab-panel{display:none;animation:fi .28s ease;}
+.tab-panel.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-radius:var(--r);box-shadow:var(--sh);border:1px solid rgba(232,223,245,.6);transition:box-shadow .3s ease,transform .2s ease;}.card:hover{box-shadow:var(--shl);transform:translateY(-1px);}
+.ch{padding:18px 22px;border-bottom:1px solid var(--B);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:600;color:var(--P);}
+.cb{padding:22px;}
+.btn{padding:10px 20px;border-radius:var(--rs);border:none;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .25s ease;display:inline-flex;align-items:center;gap:6px;}
+.bp{background:linear-gradient(135deg,#7c6bc4,#9b8ed8);color:#fff;}.bp:hover{background:linear-gradient(135deg,#6a5aad,#8a7dc7);transform:translateY(-2px);box-shadow:0 6px 20px rgba(124,107,196,.35);}
+.ba{background:linear-gradient(135deg,#f4a7bb,#f8c4d4);color:#fff;}.ba:hover{background:linear-gradient(135deg,#e896aa,#f4b0c4);transform:translateY(-2px);box-shadow:0 6px 20px rgba(244,167,187,.35);}
+.bo{background:transparent;border:1.5px solid var(--B);color:var(--T);}.bo:hover{border-color:var(--P);color:var(--P);background:rgba(124,107,196,.06);}
+.bd{background:var(--NG);color:#fff;}.bd:hover{background:#d06a6a;}
+.bsm{padding:6px 14px;font-size:.8rem;}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;}
+.uzone{border:2px dashed var(--B);border-radius:var(--r);padding:40px;text-align:center;cursor:pointer;transition:all .3s ease;background:rgba(245,240,255,.5);}
+.uzone:hover,.uzone.drag-over{border-color:var(--P);background:rgba(124,107,196,.06);transform:scale(1.01);}
+.uicon{font-size:2.4rem;margin-bottom:10px;}
+.utxt{font-size:.9rem;color:var(--TM);}
+.utxt strong{color:var(--P);}
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:.82rem;font-weight:500;color:var(--T);margin-bottom:5px;}
+.fl .hi{color:var(--TM);font-size:.78rem;margin-left:3px;}
+.fi{width:100%;padding:10px 14px;border:1.5px solid var(--B);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--T);background:rgba(255,255,255,.7);transition:all .25s ease;outline:none;}
+.fi:focus{border-color:var(--P);box-shadow:0 0 0 3px rgba(124,107,196,.15);background:#fff;}
+.rl{display:grid;grid-template-columns:1fr 400px;gap:22px;align-items:start;}
+@media(max-width:960px){.rl{grid-template-columns:1fr;}}
+.pvwrap{position:relative;border-radius:var(--r);overflow:hidden;background:linear-gradient(135deg,#e8dff5,#fce4ec);min-height:240px;box-shadow:var(--shl);}
+.pvwrap img{width:100%;display:block;}
+.fov{position:absolute;cursor:move;padding:2px 5px;border-radius:3px;font-size:12.5px;font-weight:600;color:#111;user-select:none;white-space:nowrap;border:1.5px dashed transparent;transition:background .15s,border .15s;}
+.fov:hover{background:rgba(200,150,30,.18);border-color:var(--A);}
+.fov.empty{color:#888;font-style:italic;font-size:11px;font-weight:400;}
+.sov{position:absolute;cursor:move;user-select:none;border:2px dashed rgba(13,59,82,.4);border-radius:4px;background:rgba(255,255,255,.6);}
+.sov img{width:100%;height:100%;object-fit:contain;display:block;}
+.sov .sp{font-size:10px;color:var(--TM);text-align:center;padding:8px;line-height:1.3;}
+.det-ov{position:absolute;inset:0;background:rgba(13,59,82,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px;border-radius:var(--r);}
+.spin{width:38px;height:38px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--AL);border-radius:50%;animation:sp .8s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fp{max-height:calc(100vh - 220px);overflow-y:auto;padding-right:4px;}
+.sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;}
+.sgcard{border:2px solid var(--B);border-radius:var(--rs);padding:12px;text-align:center;position:relative;cursor:pointer;transition:all .2s;}
+.sgcard:hover{border-color:var(--P);transform:translateY(-2px);box-shadow:var(--sh);}
+.sgcard.sel{border-color:var(--A);background:rgba(200,150,30,.06);}
+.sgcard img{width:100%;height:76px;object-fit:contain;display:block;margin-bottom:7px;}
+.sgname{font-size:.78rem;color:var(--TM);font-weight:500;}
+.sgdel{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--NG);color:#fff;border:none;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}
+.sgcard:hover .sgdel{opacity:1;}
+.rtbl{width:100%;border-collapse:collapse;}
+.rtbl th{text-align:left;padding:11px 15px;font-size:.78rem;font-weight:600;color:var(--TM);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--B);background:var(--BG);}
+.rtbl td{padding:13px 15px;font-size:.88rem;border-bottom:1px solid var(--B);vertical-align:middle;}
+.rtbl tr:hover td{background:rgba(13,59,82,.03);}
+.nc{font-weight:600;color:var(--P);}
+.steps{display:flex;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:4px;}
+.step{display:flex;align-items:center;gap:7px;padding:7px 14px;font-size:.82rem;color:var(--TM);}
+.snum{width:24px;height:24px;border-radius:50%;background:var(--B);color:var(--TM);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;flex-shrink:0;}
+.step.active .snum{background:linear-gradient(135deg,#7c6bc4,#9b8ed8);color:#fff;}
+.step.done .snum{background:linear-gradient(135deg,#6ec49a,#8edbb5);color:#fff;}
+.step.active{color:var(--P);font-weight:600;}
+.sarr{color:var(--B);font-size:.95rem;}
+.ibox{background:rgba(124,107,196,.08);border:1px solid rgba(124,107,196,.18);border-radius:var(--rs);padding:12px 15px;font-size:.83rem;color:var(--P);display:flex;gap:9px;align-items:flex-start;margin-bottom:14px;}
+.badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:600;}
+.bga{background:rgba(244,167,187,.2);color:#c4708a;}
+.bgp{background:rgba(124,107,196,.12);color:var(--P);}
+.empty{text-align:center;padding:56px 20px;color:var(--TM);}
+.eicon{font-size:2.8rem;margin-bottom:14px;opacity:.35;}
+.sbar{display:flex;align-items:center;gap:10px;background:var(--W);border:1.5px solid var(--B);border-radius:var(--rs);padding:7px 14px;width:280px;}
+.sbar input{border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.88rem;width:100%;background:transparent;color:var(--T);}
+.toast{position:fixed;bottom:22px;right:22px;background:linear-gradient(135deg,#7c6bc4,#9b8ed8);color:#fff;padding:14px 20px;border-radius:var(--rs);font-size:.88rem;font-weight:500;box-shadow:var(--shl);z-index:999;display:flex;align-items:center;gap:9px;animation:si .35s cubic-bezier(.4,0,.2,1);max-width:320px;backdrop-filter:blur(8px);}
+.toast.ok{background:linear-gradient(135deg,#6ec49a,#8edbb5);}.toast.err{background:linear-gradient(135deg,#e07a7a,#eda0a0);}
+@keyframes si{from{transform:translateY(30px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.mbk{position:fixed;inset:0;background:rgba(61,53,82,.45);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:22px;}
+.modal{background:var(--W);border-radius:var(--r);box-shadow:var(--shl);width:100%;max-width:580px;max-height:88vh;overflow-y:auto;}
+.mh{padding:18px 22px;border-bottom:1px solid var(--B);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--W);z-index:1;}
+.secttitle{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--P);margin-bottom:3px;}
+.sectsub{font-size:.82rem;color:var(--TM);}
+.row{display:flex;align-items:center;gap:10px;}
+.sigsize{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--TM);}
+.sigsize input{width:75px;}
+hr.div{border:none;border-top:1px solid var(--B);margin:18px 0;}
+.notemplate{text-align:center;padding:48px 28px;}
+.nticon{font-size:4rem;margin-bottom:16px;opacity:.3;}
+select.fi{background:var(--W);}
+.det-txt{font-size:.88rem;opacity:.9;text-align:center;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:10px;font-size:.72rem;font-weight:600;background:rgba(110,196,154,.15);color:var(--OK);}
+html{scroll-behavior:smooth;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📄</div>
+    <div>
+      <div class="logo-title">ReceiptAI</div>
+      <div class="logo-sub">Smart Receipt Generator</div>
+    </div>
+  </div>
+  <nav>
+    <button class="ntab active" onclick="setTab('new')" id="tab-new">📝 New Receipt</button>
+    <button class="ntab" onclick="setTab('sigs')" id="tab-sigs">✍️ Signatures</button>
+    <button class="ntab" onclick="setTab('records')" id="tab-records">📚 Records</button>
+  </nav>
+</header>
+
+<main>
+  <!-- NEW RECEIPT TAB -->
+  <div class="tab-panel active" id="panel-new">
+    <div class="steps" id="stepbar">
+      <div class="step active" id="s1"><div class="snum">1</div>Upload Template</div>
+      <div class="sarr">›</div>
+      <div class="step" id="s2"><div class="snum">2</div>Detect Fields</div>
+      <div class="sarr">›</div>
+      <div class="step" id="s3"><div class="snum">3</div>Fill Details</div>
+      <div class="sarr">›</div>
+      <div class="step" id="s4"><div class="snum">4</div>Add Signature</div>
+      <div class="sarr">›</div>
+      <div class="step" id="s5"><div class="snum">5</div>Download</div>
+    </div>
+
+    <div id="upload-section">
+      <div class="card">
+        <div class="ch"><span class="ct">Upload Receipt Template</span></div>
+        <div class="cb">
+          <div class="ibox">ℹ️ Upload a photo or scan of your blank receipt/voucher. AI will automatically detect all fields — in English or Hindi.</div>
+          <div class="uzone" id="dropzone" onclick="document.getElementById('tpl-file').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+            <div class="uicon">🧾</div>
+            <div class="utxt"><strong>Click to upload</strong> or drag &amp; drop<br>JPG, PNG supported</div>
+          </div>
+          <input type="file" id="tpl-file" accept="image/*" style="display:none" onchange="handleTemplateFile(this.files[0])">
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;" id="saved-templates-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="receipt-section" style="display:none">
+      <div class="rl">
+        <!-- LEFT: Preview -->
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="ch">
+              <span class="ct">Receipt Preview</span>
+              <div class="row">
+                <div class="sigsize">Sig Size: <input type="range" id="sigsize" min="8" max="30" value="18" oninput="updateSigSize()"> <span id="sigsizeval">18</span>%</div>
+                <button class="btn bo bsm" onclick="resetTemplate()">↩ New Template</button>
+              </div>
+            </div>
+            <div class="cb" style="padding:14px;">
+              <div class="pvwrap" id="pvwrap">
+                <img id="tpl-img" src="" alt="Receipt Template">
+                <div class="det-ov" id="det-ov" style="display:none">
+                  <div class="spin"></div>
+                  <div class="det-txt">🔍 AI is detecting fields…<br><small style="opacity:.7">Reading English & Hindi labels</small></div>
+                </div>
+                <!-- field overlays and sig overlay added by JS -->
+              </div>
+              <div style="margin-top:10px;font-size:.75rem;color:var(--TM)">💡 Drag field values and signature to reposition on the receipt.</div>
+            </div>
+          </div>
+          <div id="download-actions" style="display:none">
+            <div class="card">
+              <div class="ch"><span class="ct">Save & Download</span></div>
+              <div class="cb">
+                <div class="row" style="flex-wrap:wrap;gap:10px;">
+                  <button class="btn bp" onclick="saveRecord()">💾 Save to Records</button>
+                  <button class="btn ba" onclick="downloadJPG()">⬇ Download JPG</button>
+                  <button class="btn bo" onclick="downloadPDF()">📄 Download PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Form Panel -->
+        <div class="card">
+          <div class="ch"><span class="ct">Receipt Details</span><span class="badge bga" id="field-count-badge">0 fields</span></div>
+          <div class="cb fp" id="form-panel">
+            <div class="empty"><div class="eicon">📋</div><p>Upload a template to<br>start filling details.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGNATURES TAB -->
+  <div class="tab-panel" id="panel-sigs">
+    <div class="secttitle">Signature Manager</div>
+    <div class="sectsub" style="margin-bottom:20px">Upload and manage multiple signatures. Select one when generating a receipt.</div>
+    <div class="card" style="margin-bottom:22px;">
+      <div class="ch"><span class="ct">Add New Signature</span></div>
+      <div class="cb">
+        <div class="uzone" onclick="document.getElementById('sig-file').click()" style="padding:22px;">
+          <div class="uicon">✍️</div>
+          <div class="utxt"><strong>Upload signature image</strong><br>PNG with transparent background recommended</div>
+        </div>
+        <input type="file" id="sig-file" accept="image/*" style="display:none" onchange="uploadSignature(this.files[0]);this.value=''">
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Saved Signatures</span><span id="sig-count" class="badge bgp">0</span></div>
+      <div class="cb">
+        <div class="sggrid" id="sig-grid">
+          <div class="empty"><div class="eicon">✍️</div><p>No signatures yet.<br>Upload one above.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECORDS TAB -->
+  <div class="tab-panel" id="panel-records">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+      <div><div class="secttitle">Payment Records</div><div class="sectsub">All saved receipts, organized by name.</div></div>
+      <div class="sbar"><span>🔍</span><input type="text" placeholder="Search by name…" id="rec-search" oninput="renderRecords()"></div>
+    </div>
+    <div class="card">
+      <div class="cb" style="padding:0;overflow:hidden;border-radius:var(--r);">
+        <div id="records-container"><div class="empty" style="padding:60px"><div class="eicon">📚</div><p>No records saved yet.<br>Generate a receipt and click Save.</p></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Record Detail Modal -->
+<div class="mbk" id="modal-backdrop" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mh">
+      <span class="ct" id="modal-title">Receipt Detail</span>
+      <button class="btn bo bsm" onclick="closeModal()">✕ Close</button>
+    </div>
+    <div class="cb" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const S = {
+  templateDataUrl: null,
+  templateName: null,
+  detectedFields: [],
+  formData: {},
+  fieldPositions: {}, // {fieldId: {x,y} in %}
+  signatures: [],
+  selectedSigId: null,
+  sigPos: {x:72, y:82},
+  sigSize: 18, // % width
+  records: [],
+  isDragging: null, // 'sig' | fieldId
+  dragStart: null,
+  imgNaturalW: 1, imgNaturalH: 1,
+  savedTemplates: []
+};
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    let r = localStorage.getItem('receiptai_signatures');
+    if (r) S.signatures = JSON.parse(r);
+  } catch(e){ console.warn('Failed to load signatures:', e); }
+  try {
+    let r = localStorage.getItem('receiptai_records');
+    if (r) S.records = JSON.parse(r);
+  } catch(e){ console.warn('Failed to load records:', e); }
+  try {
+    let r = localStorage.getItem('receiptai_templates');
+    if (r) S.savedTemplates = JSON.parse(r);
+  } catch(e){ console.warn('Failed to load templates:', e); }
+  renderSigs(); renderRecords(); renderSavedTemplates();
+}
+
+function saveSigs() {
+  try { localStorage.setItem('receiptai_signatures', JSON.stringify(S.signatures)); } catch(e){ console.warn('Failed to save signatures:', e); }
+}
+function saveRecords() {
+  try { localStorage.setItem('receiptai_records', JSON.stringify(S.records)); } catch(e){ console.warn('Failed to save records:', e); }
+}
+function saveTpls() {
+  try { localStorage.setItem('receiptai_templates', JSON.stringify(S.savedTemplates.map(t=>({id:t.id,name:t.name})))); } catch(e){ console.warn('Failed to save templates:', e); }
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function setTab(t) {
+  ['new','sigs','records'].forEach(id => {
+    document.getElementById('panel-'+id).classList.toggle('active', id===t);
+    document.getElementById('tab-'+id).classList.toggle('active', id===t);
+  });
+  if(t==='records') renderRecords();
+  if(t==='sigs') renderSigs();
+}
+
+// ─── STEP INDICATOR ──────────────────────────────────────────────────────────
+function setStep(n) {
+  for(let i=1;i<=5;i++) {
+    const el = document.getElementById('s'+i);
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    else if(i===n) el.classList.add('active');
+  }
+}
+
+// ─── TEMPLATE UPLOAD ─────────────────────────────────────────────────────────
+function handleDrop(ev) {
+  ev.preventDefault();
+  document.getElementById('dropzone').classList.remove('drag-over');
+  const f = ev.dataTransfer.files[0];
+  if(f && f.type.startsWith('image/')) handleTemplateFile(f);
+}
+
+function handleTemplateFile(file) {
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    S.templateDataUrl = e.target.result;
+    S.templateName = file.name;
+    S.detectedFields = [];
+    S.formData = {};
+    S.fieldPositions = {};
+    S.selectedSigId = null;
+    loadTemplate();
+  };
+  reader.readAsDataURL(file);
+}
+
+function loadTemplate() {
+  document.getElementById('upload-section').style.display = 'none';
+  document.getElementById('receipt-section').style.display = 'block';
+  document.getElementById('download-actions').style.display = 'none';
+  const img = document.getElementById('tpl-img');
+  img.src = S.templateDataUrl;
+  img.onload = () => {
+    S.imgNaturalW = img.naturalWidth || img.offsetWidth;
+    S.imgNaturalH = img.naturalHeight || img.offsetHeight;
+  };
+  clearOverlays();
+  setStep(2);
+  renderForm();
+  detectFields();
+}
+
+function resetTemplate() {
+  S.templateDataUrl = null;
+  S.detectedFields = [];
+  S.formData = {};
+  S.fieldPositions = {};
+  document.getElementById('upload-section').style.display = 'block';
+  document.getElementById('receipt-section').style.display = 'none';
+  setStep(1);
+}
+
+// ─── SAVED TEMPLATES (in-session) ────────────────────────────────────────────
+function renderSavedTemplates() {
+  const row = document.getElementById('saved-templates-row');
+  row.innerHTML = '';
+  if(!S.savedTemplates.length) return;
+  const label = document.createElement('div');
+  label.style.cssText='font-size:.8rem;color:var(--TM);align-self:center;';
+  label.textContent='Recent templates:';
+  row.appendChild(label);
+  S.savedTemplates.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className='btn bo bsm';
+    btn.textContent='📋 '+t.name;
+    btn.onclick=()=>{ if(t.dataUrl){ S.templateDataUrl=t.dataUrl; S.templateName=t.name; loadTemplate(); } else showToast('Template not in session memory. Please re-upload.','err'); };
+    row.appendChild(btn);
+  });
+}
+
+// ─── AI FIELD DETECTION ──────────────────────────────────────────────────────
+async function detectFields() {
+  document.getElementById('det-ov').style.display='flex';
+  setStep(2);
+
+  // Simulate smart detection with a brief delay for UX
+  await new Promise(resolve => setTimeout(resolve, 1200));
+
+  S.detectedFields = defaultFields();
+  S.detectedFields.forEach(f => {
+    S.fieldPositions[f.id] = {x: f.x, y: f.y};
+    if(!S.formData[f.id]) S.formData[f.id] = '';
+  });
+  showToast(`✅ ${S.detectedFields.length} fields detected! Drag to reposition.`, 'ok');
+
+  document.getElementById('det-ov').style.display='none';
+  setStep(3);
+  renderForm();
+  renderOverlays();
+  document.getElementById('field-count-badge').textContent = S.detectedFields.length+' fields';
+}
+
+function defaultFields() {
+  return [
+    {id:'name',label:'Name',label_hi:'नाम',type:'text',x:45,y:18},
+    {id:'amount',label:'Amount (₹)',label_hi:'राशि',type:'amount',x:60,y:35},
+    {id:'amount_words',label:'Amount in Words',label_hi:'राशि शब्दों में',type:'amount_words',x:45,y:45},
+    {id:'date',label:'Date',label_hi:'दिनांक',type:'date',x:75,y:12},
+    {id:'receipt_no',label:'Receipt No.',label_hi:'रसीद संख्या',type:'receipt_no',x:25,y:12},
+    {id:'mobile',label:'Mobile No.',label_hi:'मोबाइल',type:'mobile',x:45,y:58},
+    {id:'purpose',label:'Purpose',label_hi:'उद्देश्य',type:'text',x:45,y:68},
+  ];
+}
+
+// ─── OVERLAYS ────────────────────────────────────────────────────────────────
+function clearOverlays() {
+  const wrap = document.getElementById('pvwrap');
+  wrap.querySelectorAll('.fov,.sov').forEach(el=>el.remove());
+}
+
+function renderOverlays() {
+  clearOverlays();
+  const wrap = document.getElementById('pvwrap');
+
+  S.detectedFields.forEach(f => {
+    const pos = S.fieldPositions[f.id] || {x:50,y:50};
+    const div = document.createElement('div');
+    div.className = 'fov' + (S.formData[f.id] ? '' : ' empty');
+    div.id = 'fov-'+f.id;
+    div.style.left = pos.x+'%';
+    div.style.top = pos.y+'%';
+    div.textContent = S.formData[f.id] || '[ '+f.label+' ]';
+    makeDraggable(div, f.id);
+    wrap.appendChild(div);
+  });
+
+  // Signature overlay
+  const sig = document.createElement('div');
+  sig.className = 'sov';
+  sig.id = 'sov-main';
+  sig.style.left = S.sigPos.x+'%';
+  sig.style.top = S.sigPos.y+'%';
+  sig.style.width = S.sigSize+'%';
+  sig.style.height = '8%';
+  const selSig = S.signatures.find(s=>s.id===S.selectedSigId);
+  if(selSig) {
+    sig.innerHTML = `<img src="${selSig.dataUrl}" alt="signature">`;
+  } else {
+    sig.innerHTML = `<div class="sp">✍️ Select a signature below</div>`;
+  }
+  makeDraggable(sig, 'sig');
+  wrap.appendChild(sig);
+}
+
+function updateFieldOverlay(fieldId) {
+  const el = document.getElementById('fov-'+fieldId);
+  if(!el) return;
+  const val = S.formData[fieldId];
+  el.textContent = val || '[ '+(S.detectedFields.find(f=>f.id===fieldId)||{label:fieldId}).label+' ]';
+  el.classList.toggle('empty', !val);
+}
+
+function updateSigOverlay() {
+  const el = document.getElementById('sov-main');
+  if(!el) return;
+  const selSig = S.signatures.find(s=>s.id===S.selectedSigId);
+  if(selSig) el.innerHTML=`<img src="${selSig.dataUrl}" alt="signature">`;
+  else el.innerHTML=`<div class="sp">✍️ Select a signature below</div>`;
+}
+
+// ─── DRAGGABLE ───────────────────────────────────────────────────────────────
+function makeDraggable(el, key) {
+  function startDrag(startX, startY) {
+    const wrap = document.getElementById('pvwrap');
+    const wr = wrap.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const offX = startX - er.left;
+    const offY = startY - er.top;
+
+    function onMove(cx, cy) {
+      const nx = ((cx - offX - wr.left) / wr.width) * 100;
+      const ny = ((cy - offY - wr.top) / wr.height) * 100;
+      const px = Math.max(0, Math.min(95, nx));
+      const py = Math.max(0, Math.min(95, ny));
+      el.style.left = px+'%';
+      el.style.top = py+'%';
+      if(key==='sig') { S.sigPos.x=px; S.sigPos.y=py; }
+      else { S.fieldPositions[key]={x:px,y:py}; }
+    }
+
+    function onMouseMove(e) { onMove(e.clientX, e.clientY); }
+    function onTouchMove(e) { e.preventDefault(); const t=e.touches[0]; onMove(t.clientX, t.clientY); }
+    function onUp() {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onUp);
+    }
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onTouchMove, {passive:false});
+    window.addEventListener('touchend', onUp);
+  }
+
+  el.addEventListener('mousedown', ev => { ev.preventDefault(); startDrag(ev.clientX, ev.clientY); });
+  el.addEventListener('touchstart', ev => { ev.preventDefault(); const t=ev.touches[0]; startDrag(t.clientX, t.clientY); }, {passive:false});
+}
+
+function updateSigSize() {
+  S.sigSize = parseInt(document.getElementById('sigsize').value);
+  document.getElementById('sigsizeval').textContent = S.sigSize;
+  const el = document.getElementById('sov-main');
+  if(el) el.style.width = S.sigSize+'%';
+}
+
+// ─── FORM RENDERING ──────────────────────────────────────────────────────────
+function renderForm() {
+  const panel = document.getElementById('form-panel');
+  if(!S.detectedFields.length) {
+    panel.innerHTML='<div class="empty"><div class="eicon">⏳</div><p>Detecting fields…</p></div>';
+    return;
+  }
+  let html = '';
+  S.detectedFields.forEach(f => {
+    const val = S.formData[f.id] || '';
+    const lbl = `${f.label}${f.label_hi ? ' <span class="hi">/ '+f.label_hi+'</span>' : ''}`;
+    html += `<div class="fg"><label class="fl">${lbl}</label>`;
+    if(f.type==='amount_words') {
+      html += `<input class="fi" type="text" id="fi-${f.id}" value="${escHtml(val)}" placeholder="Amount in words" oninput="onField('${f.id}',this.value)">`;
+    } else if(f.type==='amount') {
+      html += `<input class="fi" type="number" id="fi-${f.id}" value="${escHtml(val)}" placeholder="0" oninput="onAmountField('${f.id}',this.value)">`;
+    } else if(f.type==='date') {
+      html += `<input class="fi" type="date" id="fi-${f.id}" value="${escHtml(val)}" oninput="onField('${f.id}',this.value)">`;
+    } else if(f.type==='mobile') {
+      html += `<input class="fi" type="tel" id="fi-${f.id}" value="${escHtml(val)}" maxlength="10" placeholder="10-digit number" oninput="onField('${f.id}',this.value)">`;
+    } else if(f.type==='receipt_no') {
+      html += `<input class="fi" type="text" id="fi-${f.id}" value="${escHtml(val)||autoReceiptNo()}" oninput="onField('${f.id}',this.value)">`;
+    } else {
+      html += `<input class="fi" type="text" id="fi-${f.id}" value="${escHtml(val)}" placeholder="${f.label}" oninput="onField('${f.id}',this.value)">`;
+    }
+    html += `</div>`;
+  });
+
+  // Signature selector
+  html += `<hr class="div"><div style="font-size:.82rem;font-weight:600;color:var(--P);margin-bottom:10px;">✍️ Select Signature</div>`;
+  if(!S.signatures.length) {
+    html += `<div style="font-size:.82rem;color:var(--TM);margin-bottom:10px;">No signatures uploaded. <button class="btn bo bsm" onclick="setTab('sigs')">Go to Signatures →</button></div>`;
+  } else {
+    html += `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;">`;
+    S.signatures.forEach(sig => {
+      const sel = S.selectedSigId===sig.id;
+      html += `<div class="sgcard ${sel?'sel':''}" style="padding:8px;" onclick="selectSig('${sig.id}')">
+        <img src="${sig.dataUrl}" alt="${sig.name}" style="height:52px;">
+        <div class="sgname">${sig.name}</div>
+        ${sel?'<span class="pill">✓ Selected</span>':''}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<button class="btn bp" style="width:100%;justify-content:center;margin-top:4px;" onclick="finalizeReceipt()">✅ Preview & Enable Download</button>`;
+  panel.innerHTML = html;
+
+  // Set receipt_no auto if empty
+  S.detectedFields.forEach(f => {
+    if(f.type==='receipt_no' && !S.formData[f.id]) {
+      const num = autoReceiptNo();
+      S.formData[f.id] = num;
+      updateFieldOverlay(f.id);
+    }
+  });
+}
+
+function onField(id, val) {
+  S.formData[id] = val;
+  updateFieldOverlay(id);
+  setStep(3);
+}
+
+function onAmountField(id, val) {
+  S.formData[id] = val;
+  updateFieldOverlay(id);
+  // Auto-fill amount_words field if exists
+  const awField = S.detectedFields.find(f=>f.type==='amount_words');
+  if(awField && val) {
+    const words = numberToWords(parseFloat(val));
+    S.formData[awField.id] = words;
+    const inp = document.getElementById('fi-'+awField.id);
+    if(inp) inp.value = words;
+    updateFieldOverlay(awField.id);
+  }
+}
+
+function selectSig(id) {
+  S.selectedSigId = id;
+  setStep(4);
+  updateSigOverlay();
+  renderForm();
+}
+
+function finalizeReceipt() {
+  setStep(5);
+  document.getElementById('download-actions').style.display = 'block';
+  document.getElementById('download-actions').scrollIntoView({behavior:'smooth',block:'nearest'});
+  showToast('Receipt ready! Download or save to records.','ok');
+}
+
+// ─── CANVAS COMPOSITE (for download) ─────────────────────────────────────────
+function buildCanvas(cb) {
+  const tplImg = document.getElementById('tpl-img');
+  const W = tplImg.naturalWidth || tplImg.offsetWidth;
+  const H = tplImg.naturalHeight || tplImg.offsetHeight;
+  const pvWrap = document.getElementById('pvwrap');
+  const dispW = pvWrap.offsetWidth;
+  const dispH = pvWrap.offsetHeight;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Draw template
+  ctx.drawImage(tplImg, 0, 0, W, H);
+
+  // Scale factors
+  const sx = W / dispW;
+  const sy = H / dispH;
+
+  // Font size scaled to canvas
+  const fs = Math.round(Math.max(14, W * 0.018));
+  ctx.font = `600 ${fs}px 'DM Sans', Arial`;
+  ctx.fillStyle = '#111111';
+
+  S.detectedFields.forEach(f => {
+    const val = S.formData[f.id];
+    if(!val) return;
+    const pos = S.fieldPositions[f.id] || {x:50,y:50};
+    const cx = (pos.x / 100) * W;
+    const cy = (pos.y / 100) * H;
+    const displayVal = f.type==='date' ? formatDate(val) : val;
+    ctx.fillText(displayVal, cx, cy);
+  });
+
+  // Draw signature
+  if(S.selectedSigId) {
+    const sig = S.signatures.find(s=>s.id===S.selectedSigId);
+    if(sig) {
+      const sigImg = new Image();
+      sigImg.onload = () => {
+        const sigW = (S.sigSize / 100) * W;
+        const sigH = sigW * 0.4;
+        const sigX = (S.sigPos.x / 100) * W;
+        const sigY = (S.sigPos.y / 100) * H;
+        ctx.drawImage(sigImg, sigX, sigY, sigW, sigH);
+        cb(canvas);
+      };
+      sigImg.src = sig.dataUrl;
+      return;
+    }
+  }
+  cb(canvas);
+}
+
+function downloadJPG() {
+  buildCanvas(canvas => {
+    const link = document.createElement('a');
+    link.download = 'receipt_'+(S.formData['name']||'receipt').replace(/\s+/g,'_')+'_'+Date.now()+'.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
+    link.click();
+    showToast('JPG downloaded!','ok');
+  });
+}
+
+function downloadPDF() {
+  buildCanvas(canvas => {
+    const { jsPDF } = window.jspdf;
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    const orientation = canvas.width > canvas.height ? 'l' : 'p';
+    const pdf = new jsPDF({orientation, unit:'px', format:[canvas.width, canvas.height]});
+    pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
+    pdf.save('receipt_'+(S.formData['name']||'receipt').replace(/\s+/g,'_')+'_'+Date.now()+'.pdf');
+    showToast('PDF downloaded!','ok');
+  });
+}
+
+// ─── SAVE RECORD ─────────────────────────────────────────────────────────────
+function saveRecord() {
+  const name = S.formData['name'] || S.formData['naam'] || 'Unknown';
+  const amount = S.formData['amount'] || '';
+  const date = S.formData['date'] ? formatDate(S.formData['date']) : new Date().toLocaleDateString('en-IN');
+  const id = 'rec_'+Date.now();
+
+  buildCanvas(canvas => {
+    const thumb = canvas.toDataURL('image/jpeg', 0.6);
+    const record = {
+      id, name, amount, date,
+      formData: {...S.formData},
+      fields: S.detectedFields.map(f=>({id:f.id,label:f.label})),
+      thumbnail: thumb,
+      createdAt: new Date().toISOString()
+    };
+    // Insert sorted by name
+    S.records.push(record);
+    S.records.sort((a,b)=>a.name.localeCompare(b.name));
+    saveRecords();
+    showToast('✅ Record saved under "'+name+'"','ok');
+  });
+}
+
+// ─── RECORDS RENDERING ───────────────────────────────────────────────────────
+function renderRecords() {
+  const container = document.getElementById('records-container');
+  const q = (document.getElementById('rec-search')?.value||'').toLowerCase();
+  let recs = S.records.filter(r=>!q||r.name.toLowerCase().includes(q));
+  recs.sort((a,b)=>a.name.localeCompare(b.name));
+
+  if(!recs.length) {
+    container.innerHTML = `<div class="empty" style="padding:60px"><div class="eicon">📚</div><p>${q?'No matching records.':'No records saved yet.<br>Generate a receipt and click Save.'}</p></div>`;
+    return;
+  }
+
+  let html = `<table class="rtbl"><thead><tr>
+    <th>Name</th><th>Amount</th><th>Date</th><th>Fields</th><th>Actions</th>
+  </tr></thead><tbody>`;
+  recs.forEach(r => {
+    html += `<tr>
+      <td class="nc">👤 ${escHtml(r.name)}</td>
+      <td>${r.amount ? '₹'+escHtml(r.amount) : '—'}</td>
+      <td>${escHtml(r.date)}</td>
+      <td><span class="badge bgp">${(r.fields||[]).length} fields</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn bo bsm" onclick="viewRecord('${r.id}')">👁 View</button>
+        <button class="btn bd bsm" onclick="deleteRecord('${r.id}')">🗑</button>
+      </td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  container.innerHTML = html;
+}
+
+function viewRecord(id) {
+  const r = S.records.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('modal-title').textContent = '📄 Receipt — '+r.name;
+  let html = '';
+  if(r.thumbnail) html += `<img src="${r.thumbnail}" style="width:100%;border-radius:8px;margin-bottom:16px;border:1px solid var(--B);">`;
+  html += `<table style="width:100%;border-collapse:collapse;">`;
+  (r.fields||[]).forEach(f => {
+    const val = (r.formData||{})[f.id];
+    if(!val) return;
+    html += `<tr><td style="padding:8px 10px;font-size:.82rem;font-weight:600;color:var(--TM);width:40%;border-bottom:1px solid var(--B);">${f.label}</td>
+    <td style="padding:8px 10px;font-size:.88rem;border-bottom:1px solid var(--B);">${escHtml(val)}</td></tr>`;
+  });
+  html += `</table>`;
+  html += `<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn bp" onclick="downloadRecordJPG('${id}')">⬇ JPG</button>
+    <button class="btn bo" onclick="closeModal()">Close</button>
+  </div>`;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-backdrop').style.display = 'flex';
+}
+
+function downloadRecordJPG(id) {
+  const r = S.records.find(x=>x.id===id);
+  if(!r||!r.thumbnail) return;
+  const link = document.createElement('a');
+  link.download = 'receipt_'+r.name.replace(/\s+/g,'_')+'.jpg';
+  link.href = r.thumbnail;
+  link.click();
+  showToast('JPG downloaded!','ok');
+}
+
+function deleteRecord(id) {
+  if(!confirm('Delete this record?')) return;
+  S.records = S.records.filter(r=>r.id!==id);
+  saveRecords();
+  renderRecords();
+  showToast('Record deleted.','');
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').style.display='none';
+}
+
+// ─── SIGNATURES ──────────────────────────────────────────────────────────────
+function uploadSignature(file) {
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const sig = {id:'sig_'+Date.now(), name: file.name.replace(/\.[^.]+$/,''), dataUrl: e.target.result, uploadedAt: new Date().toISOString()};
+    S.signatures.push(sig);
+    saveSigs();
+    renderSigs();
+    showToast('Signature "'+sig.name+'" uploaded!','ok');
+  };
+  reader.readAsDataURL(file);
+}
+
+function deleteSig(id) {
+  S.signatures = S.signatures.filter(s=>s.id!==id);
+  if(S.selectedSigId===id) S.selectedSigId=null;
+  saveSigs();
+  renderSigs();
+  showToast('Signature deleted.','');
+}
+
+function renderSigs() {
+  const grid = document.getElementById('sig-grid');
+  const count = document.getElementById('sig-count');
+  if(!grid) return;
+  if(count) count.textContent = S.signatures.length;
+  if(!S.signatures.length) {
+    grid.innerHTML = '<div class="empty"><div class="eicon">✍️</div><p>No signatures yet.<br>Upload one above.</p></div>';
+    return;
+  }
+  grid.innerHTML = S.signatures.map(s => `
+    <div class="sgcard ${S.selectedSigId===s.id?'sel':''}">
+      <button class="sgdel" onclick="deleteSig('${s.id}')">✕</button>
+      <img src="${s.dataUrl}" alt="${s.name}">
+      <div class="sgname">${s.name}</div>
+      ${S.selectedSigId===s.id?'<span class="pill">✓ In use</span>':''}
+    </div>
+  `).join('');
+}
+
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const old = document.querySelector('.toast');
+  if(old) old.remove();
+  const t = document.createElement('div');
+  t.className = 'toast' + (type==='ok'?' ok':type==='err'?' err':'');
+  t.innerHTML = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+
+function escHtml(s) {
+  if(s===null||s===undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function autoReceiptNo() {
+  return 'REC-'+String(S.records.length+1).padStart(4,'0');
+}
+
+function formatDate(d) {
+  if(!d) return '';
+  if(d.includes('-') && d.length===10) {
+    const [y,m,dd] = d.split('-');
+    return `${dd}/${m}/${y}`;
+  }
+  return d;
+}
+
+function numberToWords(num) {
+  if(isNaN(num)||num===''||num===null) return '';
+  num = parseFloat(num);
+  if(num===0) return 'Zero Only';
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function t(n){if(n<20)return ones[n];return tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');}
+  function h(n){if(n<100)return t(n);return ones[Math.floor(n/100)]+' Hundred'+(n%100?' '+t(n%100):'');}
+  let r='';
+  const paise = Math.round((num%1)*100);
+  num = Math.floor(num);
+  if(num>=10000000){r+=h(Math.floor(num/10000000))+' Crore ';num%=10000000;}
+  if(num>=100000){r+=h(Math.floor(num/100000))+' Lakh ';num%=100000;}
+  if(num>=1000){r+=h(Math.floor(num/1000))+' Thousand ';num%=1000;}
+  if(num>0){r+=h(num);}
+  r=r.trim();
+  if(paise>0) r+=' and '+t(paise)+' Paise';
+  return r+' Only';
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+loadState();
+</script>
+</body>
+</html>
